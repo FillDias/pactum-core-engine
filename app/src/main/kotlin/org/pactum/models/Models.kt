@@ -60,3 +60,17 @@ data class CDIResult(
     val returnPercent: Double,
     val monthlyReturn: Double
 )
+
+@Serializable
+data class IRRCashflow(
+    val date: String,
+    val amount: Double
+)
+
+@Serializable
+data class IRRResultModel(
+    val irrMonthly: Double,
+    val irrAnnual: Double,
+    val irrAnnualPercent: Double,
+    val converged: Boolean
+)

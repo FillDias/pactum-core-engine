@@ -3,6 +3,8 @@ package org.pactum
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.pactum.calculators.CDICalculator
+import org.pactum.calculators.IRRCalculator
+import org.pactum.calculators.IRRInput
 import org.pactum.calculators.NAVCalculator
 import org.pactum.calculators.TWRCalculator
 import org.pactum.calculators.TWRPeriodInput
@@ -38,5 +40,36 @@ class CalculatorsTest {
         val result = TWRCalculator.calculate(periods)
         assertEquals(2, result.periods.size)
         assert(result.twr > 20.0) { "TWR esperado ~21%, foi ${result.twr}" }
+    }
+
+    @Test
+    fun `IRR calculator converges for simple investment`() {
+        // Invest R$1000 on Jan 1, receive R$1100 on Jan 1 of next year — ~10% a.a.
+        val cashflows = listOf(
+            IRRInput("2024-01-01", -1000.0),
+            IRRInput("2025-01-01",  1100.0)
+        )
+        val result = IRRCalculator.calculate(cashflows)
+        assert(result.converged) { "IRR nao convergiu" }
+        assert(result.irrAnnualPercent in 9.5..10.5) {
+            "IRR anual esperado ~10%, foi ${result.irrAnnualPercent}"
+        }
+    }
+
+    @Test
+    fun `IRR calculator handles multiple cashflows`() {
+        // Invest R$1000, receive R$200/month for 6 months — positive IRR
+        val cashflows = listOf(
+            IRRInput("2024-01-01", -1000.0),
+            IRRInput("2024-02-01",   200.0),
+            IRRInput("2024-03-01",   200.0),
+            IRRInput("2024-04-01",   200.0),
+            IRRInput("2024-05-01",   200.0),
+            IRRInput("2024-06-01",   200.0),
+            IRRInput("2024-07-01",   200.0)
+        )
+        val result = IRRCalculator.calculate(cashflows)
+        assert(result.converged) { "IRR nao convergiu para multiplos cashflows" }
+        assert(result.irrMonthly > 0) { "IRR mensal deveria ser positivo" }
     }
 }
